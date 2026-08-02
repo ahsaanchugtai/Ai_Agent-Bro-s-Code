@@ -1,0 +1,95 @@
+# ---- Environment & secrets ----
+.env
+.env.*
+!.env.example
+atlas-credentials.env
+*.pem
+*.key
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ---- Virtual environments ----
+venv/
+env/
+ENV/
+.venv/
+env.bak/
+venv.bak/
+
+# ---- Testing / coverage ----
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+
+# ---- Type checkers / linters ----
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+
+# ---- Jupyter (in case of exploratory notebooks) ----
+.ipynb_checkpoints
+
+# ---- Playwright ----
+# Browser binaries are downloaded per-machine via `playwright install`
+# and should never be committed.
+node_modules/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# ---- App-generated runtime data ----
+# Screenshots produced by template_matcher.py / assign-template flow
+demo_screenshots/
+template_screenshots/
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- OS / editor junk ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- MongoDB local data (if anyone ever runs mongod locally) ----
+data/db/
+
+# ---- Misc ----
+*.bak
+*.tmp

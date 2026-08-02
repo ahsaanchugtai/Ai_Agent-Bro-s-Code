@@ -1,0 +1,30 @@
+{
+  "dental clinic": {
+    "name": "Dental Demo",
+    "live_url": "https://dentalhub-sparkle-site.lovable.app"
+  },
+  "gym": {
+    "name": "Sky Gym Demo",
+    "live_url": ""
+  },
+  "restaurant": {
+    "name": "Restaurant Demo",
+    "live_url": ""
+  },
+  "pharmacy": {
+    "name": "Pharmacy Demo",
+    "live_url": ""
+  },
+  "cafe": {
+    "name": "Cafe Demo",
+    "live_url": ""
+  },
+  "salon": {
+    "name": "Salon Demo",
+    "live_url": ""
+  },
+  "clinic": {
+    "name": "General Clinic Demo",
+    "live_url": ""
+  }
+}

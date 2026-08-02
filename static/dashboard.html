@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bro's Code — AI Sales Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090D; --panel: #12141C; --panel-2: #171A24; --line: #232735;
+    --silver: #E7EAF0; --silver-dim: #8A90A3;
+    --blue-1: #2E7FFF; --blue-2: #5AC8FA;
+    --gradient: linear-gradient(135deg, var(--blue-1), var(--blue-2));
+    --teal: #2CD9C5; --amber: #F0B429; --violet: #A78BFA; --green: #34D399; --danger: #FF6B6B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(ellipse 900px 500px at 15% -10%, rgba(46,127,255,0.16), transparent 60%),
+                radial-gradient(ellipse 700px 500px at 100% 10%, rgba(90,200,250,0.10), transparent 55%), var(--bg);
+    color: var(--silver); font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue-2); }
+
+  /* ---- Auth screen ---- */
+  #authScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .auth-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 40px 36px; width: 100%; max-width: 380px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  .auth-card img { height: 48px; display: block; margin: 0 auto 18px; filter: drop-shadow(0 0 16px rgba(46,127,255,0.4)); }
+  .auth-card h2 { font-family: 'Space Grotesk', sans-serif; text-align: center; margin: 0 0 4px; font-size: 20px; }
+  .auth-card p.sub { text-align: center; color: var(--silver-dim); font-size: 12.5px; margin: 0 0 26px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--silver-dim); margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--silver); font-size: 14px; outline: none;
+  }
+  .field input:focus { border-color: var(--blue-1); }
+  .auth-btn {
+    width: 100%; background: var(--gradient); color: #06070A; border: none; padding: 12px;
+    border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; margin-top: 6px;
+    transition: box-shadow 0.25s ease;
+  }
+  .auth-btn:hover { box-shadow: 0 0 24px rgba(46,127,255,0.5); }
+  .auth-toggle { text-align: center; margin-top: 18px; font-size: 12.5px; color: var(--silver-dim); }
+  .auth-toggle a { cursor: pointer; }
+  .auth-error { background: rgba(255,107,107,0.1); border: 1px solid var(--danger); color: var(--danger);
+    font-size: 12.5px; padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; display: none; }
+
+  /* ---- App shell ---- */
+  #appScreen { display: none; }
+  header {
+    padding: 20px 40px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { height: 36px; filter: drop-shadow(0 0 12px rgba(46,127,255,0.35)); }
+  .brand h1 { font-family: 'Space Grotesk', sans-serif; font-size: 17px; margin: 0; }
+  .user-box { display: flex; align-items: center; gap: 14px; }
+  .user-box .name { font-size: 13px; color: var(--silver-dim); }
+  .user-box .admin-tag { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; background: var(--gradient);
+    -webkit-background-clip: text; background-clip: text; color: transparent; text-transform: uppercase; letter-spacing: 0.08em; }
+  .logout-btn { background: none; border: 1px solid var(--line); color: var(--silver-dim); padding: 7px 14px;
+    border-radius: 7px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; cursor: pointer; }
+  .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  nav { display: flex; gap: 6px; padding: 0 40px; border-bottom: 1px solid var(--line); }
+  .nav-tab {
+    padding: 14px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--silver-dim); cursor: pointer; border-bottom: 2px solid transparent;
+  }
+  .nav-tab.active { color: var(--blue-2); border-bottom-color: var(--blue-2); }
+
+  main { padding: 32px 40px 70px; max-width: 1420px; margin: 0 auto; }
+  .view { display: none; animation: fadeUp 0.35s ease; }
+  .view.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+
+  /* ---- Find leads form ---- */
+  .find-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px;
+    margin-bottom: 32px;
+  }
+  .find-card h3 { font-family: 'Space Grotesk', sans-serif; margin: 0 0 20px; font-size: 16px; }
+  .find-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+  .find-field { flex: 1; min-width: 160px; }
+  .find-field label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--silver-dim); margin-bottom: 7px; }
+  .find-field input, .find-field select {
+    width: 100%; padding: 10px 12px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--silver); font-size: 13.5px; outline: none;
+  }
+  .find-field input:focus, .find-field select:focus { border-color: var(--blue-1); }
+  .find-btn {
+    background: var(--gradient); color: #06070A; border: none; padding: 11px 24px; border-radius: 7px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.05em; cursor: pointer; white-space: nowrap;
+  }
+  .find-btn:hover { box-shadow: 0 0 20px rgba(46,127,255,0.5); }
+  .find-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .find-status { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--teal); margin-top: 14px; }
+
+  /* ---- Funnel & table (reused) ---- */
+  .funnel { display: flex; border-radius: 12px; overflow: hidden; height: 88px; margin-bottom: 8px;
+    background: var(--panel); border: 1px solid var(--line); }
+  .funnel-seg { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    position: relative; border-right: 1px solid var(--line); overflow: hidden; }
+  .funnel-seg:last-child { border-right: none; }
+  .funnel-seg::before { content: ""; position: absolute; inset: 0; background: var(--seg-color); opacity: 0.14; }
+  .funnel-seg .count { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; color: var(--seg-color); position: relative; }
+  .funnel-seg .label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em;
+    margin-top: 4px; color: var(--silver-dim); position: relative; }
+  .funnel-caption { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--silver-dim); text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 28px; }
+  .funnel-caption::before { content: "// "; color: var(--blue-2); }
+
+  .toolbar { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+  .toolbar input, .toolbar select { font-size: 13px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 7px;
+    background: var(--panel); color: var(--silver); outline: none; }
+  .toolbar input { flex: 1; min-width: 200px; }
+  .result-count { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--silver-dim); margin-left: auto; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  thead th { text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--silver-dim); padding: 13px 15px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  tbody td { padding: 13px 15px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(46,127,255,0.05); }
+  .biz-name { font-weight: 600; }
+  .biz-sub { font-size: 11px; color: var(--silver-dim); margin-top: 2px; }
+  .status-badge { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.05em; padding: 3px 10px; border-radius: 20px; border: 1px solid currentColor; }
+  .status-new { color: var(--silver-dim); }
+  .status-analyzed, .status-demo_ready, .status-demo_built { color: var(--amber); }
+  .status-contacted { color: var(--teal); }
+  .status-interested { color: var(--blue-2); }
+  .status-meeting { color: var(--violet); }
+  .status-closed { color: var(--green); }
+  .demo-link { font-size: 12px; font-weight: 500; }
+  .no-demo { color: var(--silver-dim); font-size: 11.5px; }
+  .action-btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 6px 11px; border-radius: 6px; border: 1px solid var(--blue-1); background: rgba(46,127,255,0.08);
+    color: var(--blue-2); cursor: pointer; margin-right: 6px;
+  }
+  .action-btn:hover { background: rgba(46,127,255,0.18); }
+  .action-btn:disabled { opacity: 0.4; cursor: wait; }
+  .action-btn.danger { border-color: var(--danger); color: var(--danger); background: rgba(255,107,107,0.08); }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--silver-dim); font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  .empty-state::before { content: "</> "; color: var(--blue-1); }
+
+  /* ---- Modal (confirm send) ---- */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(8,9,13,0.8); z-index: 60;
+    align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px;
+    max-width: 480px; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+  .modal-box h3 { font-family: 'Space Grotesk', sans-serif; margin: 0 0 14px; font-size: 17px; }
+  .modal-box .preview { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 14px;
+    font-size: 12.5px; white-space: pre-wrap; max-height: 240px; overflow-y: auto; margin-bottom: 20px; color: var(--silver-dim); }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-actions button { font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.04em; padding: 10px 18px; border-radius: 7px; cursor: pointer; border: none; }
+  .btn-cancel { background: var(--panel-2); color: var(--silver-dim); border: 1px solid var(--line) !important; }
+  .btn-yes { background: var(--gradient); color: #06070A; }
+
+  /* ---- Analytics ---- */
+  .analytics-table td { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
+  .admin-lock { text-align: center; padding: 60px; color: var(--silver-dim); font-family: 'IBM Plex Mono', monospace; }
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen">
+  <div class="auth-card">
+    <img src="/static/assets/logo.png" alt="Bro's Code">
+    <h2 id="authTitle">Welcome back</h2>
+    <p class="sub" id="authSub">Log in to your Bro's Code workspace</p>
+    <div class="auth-error" id="authError"></div>
+
+    <div id="nameField" class="field" style="display:none;">
+      <label>Full Name</label>
+      <input type="text" id="signupName" placeholder="Your name">
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="authEmail" placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="authPassword" placeholder="••••••••">
+    </div>
+    <button class="auth-btn" id="authSubmitBtn" onclick="handleAuthSubmit()">Log In</button>
+    <div class="auth-toggle">
+      <span id="toggleText">Don't have an account? <a onclick="toggleAuthMode()">Sign up</a></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="appScreen">
+  <header>
+    <div class="brand">
+      <img src="/static/assets/logo.png" alt="Bro's Code">
+      <h1>Bro's Code</h1>
+    </div>
+    <div class="user-box">
+      <span class="name" id="userNameDisplay"></span>
+      <span class="admin-tag" id="adminTag" style="display:none;">Admin</span>
+      <button class="logout-btn" onclick="logout()">Log out</button>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-tab active" data-view="find" onclick="switchView('find')">Find Leads</div>
+    <div class="nav-tab" data-view="pipeline" onclick="switchView('pipeline')">Pipeline</div>
+    <div class="nav-tab" data-view="analytics" id="analyticsTab" style="display:none;" onclick="switchView('analytics')">Analytics</div>
+  </nav>
+
+  <main>
+
+    <!-- FIND LEADS VIEW -->
+    <div class="view active" id="view-find">
+      <div class="find-card">
+        <h3>Find new leads</h3>
+        <div class="find-row">
+          <div class="find-field">
+            <label>Niche</label>
+            <select id="nicheInput">
+              <option value="dental clinic">Dental Clinic</option>
+              <option value="gym">Gym</option>
+              <option value="restaurant">Restaurant</option>
+              <option value="pharmacy">Pharmacy</option>
+              <option value="cafe">Cafe</option>
+              <option value="salon">Salon</option>
+              <option value="clinic">Clinic</option>
+            </select>
+          </div>
+          <div class="find-field">
+            <label>Location</label>
+            <input type="text" id="locationInput" placeholder="e.g. Lahore">
+          </div>
+          <div class="find-field" style="max-width:120px;">
+            <label>Leads</label>
+            <input type="number" id="limitInput" value="20" min="1" max="100">
+          </div>
+          <button class="find-btn" id="findBtn" onclick="findLeads()">Find Leads</button>
+        </div>
+        <div class="find-status" id="findStatus"></div>
+      </div>
+    </div>
+
+    <!-- PIPELINE VIEW -->
+    <div class="view" id="view-pipeline">
+      <div class="funnel" id="funnel"></div>
+      <div class="funnel-caption">new &rarr; analyzed / demo &rarr; contacted &rarr; interested &rarr; meeting &rarr; closed</div>
+
+      <div class="toolbar">
+        <input id="searchBox" placeholder="Search business name..." oninput="renderTable()">
+        <select id="categoryFilter" onchange="renderTable()"><option value="">All categories</option></select>
+        <select id="statusFilter" onchange="renderTable()">
+          <option value="">All statuses</option>
+          <option value="new">New</option><option value="analyzed">Analyzed</option>
+          <option value="demo_ready">Demo Ready</option><option value="demo_built">Demo Built</option>
+          <option value="contacted">Contacted</option><option value="interested">Interested</option>
+          <option value="meeting">Meeting</option><option value="closed">Closed</option>
+        </select>
+        <span class="result-count" id="resultCount"></span>
+      </div>
+
+      <table>
+        <thead><tr><th>Business</th><th>Status</th><th>Demo</th><th>Actions</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">No leads yet — find some in the "Find Leads" tab.</div>
+    </div>
+
+    <!-- ANALYTICS VIEW (admin only) -->
+    <div class="view" id="view-analytics">
+      <table class="analytics-table">
+        <thead><tr><th>User</th><th>Leads Found</th><th>Contacted</th><th>Interested</th><th>Closed</th></tr></thead>
+        <tbody id="analyticsBody"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<!-- CONFIRM SEND MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">Ready to reach out?</h3>
+    <div class="preview" id="modalPreview"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-yes" onclick="confirmSend()">Yes, Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000";
+let allLeads = [];
+let currentUser = null;
+let authMode = "login";
+let pendingLeadId = null;
+
+/* ---------------- AUTH ---------------- */
+function toggleAuthMode() {
+  authMode = authMode === "login" ? "signup" : "login";
+  document.getElementById("nameField").style.display = authMode === "signup" ? "block" : "none";
+  document.getElementById("authTitle").textContent = authMode === "signup" ? "Create your account" : "Welcome back";
+  document.getElementById("authSub").textContent = authMode === "signup" ? "Join your Bro's Code workspace" : "Log in to your Bro's Code workspace";
+  document.getElementById("authSubmitBtn").textContent = authMode === "signup" ? "Sign Up" : "Log In";
+  document.getElementById("toggleText").innerHTML = authMode === "signup"
+    ? 'Already have an account? <a onclick="toggleAuthMode()">Log in</a>'
+    : 'Don\'t have an account? <a onclick="toggleAuthMode()">Sign up</a>';
+  document.getElementById("authError").style.display = "none";
+}
+
+async function handleAuthSubmit() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const errBox = document.getElementById("authError");
+  errBox.style.display = "none";
+
+  if (!email || !password) { errBox.textContent = "Please fill in all fields."; errBox.style.display = "block"; return; }
+
+  const endpoint = authMode === "signup" ? "/auth/signup" : "/auth/login";
+  const body = authMode === "signup"
+    ? { name: document.getElementById("signupName").value.trim(), email, password }
+    : { email, password };
+
+  try {
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) { errBox.textContent = data.detail || "Something went wrong."; errBox.style.display = "block"; return; }
+
+    localStorage.setItem("bc_token", data.token);
+    localStorage.setItem("bc_user", JSON.stringify(data.user));
+    enterApp(data.user);
+  } catch (e) {
+    errBox.textContent = "Could not reach server. Is it running?"; errBox.style.display = "block";
+  }
+}
+
+function logout() {
+  localStorage.removeItem("bc_token");
+  localStorage.removeItem("bc_user");
+  location.reload();
+}
+
+function authHeaders() {
+  return { "Authorization": `Bearer ${localStorage.getItem("bc_token")}` };
+}
+
+function enterApp(user) {
+  currentUser = user;
+  document.getElementById("authScreen").style.display = "none";
+  document.getElementById("appScreen").style.display = "block";
+  document.getElementById("userNameDisplay").textContent = user.name;
+  if (user.is_admin) {
+    document.getElementById("adminTag").style.display = "inline";
+    document.getElementById("analyticsTab").style.display = "block";
+  }
+  loadLeads();
+}
+
+/* Try auto-login on page load */
+(async function initAuth() {
+  const token = localStorage.getItem("bc_token");
+  const savedUser = localStorage.getItem("bc_user");
+  if (token && savedUser) {
+    try {
+      const res = await fetch(`${API_BASE}/auth/me`, { headers: authHeaders() });
+      if (res.ok) { enterApp(JSON.parse(savedUser)); return; }
+    } catch (e) {}
+  }
+})();
+
+/* ---------------- NAV ---------------- */
+function switchView(name) {
+  document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(`view-${name}`).classList.add("active");
+  if (name === "pipeline") { renderFunnel(); renderTable(); }
+  if (name === "analytics") loadAnalytics();
+}
+
+/* ---------------- FIND LEADS ---------------- */
+async function findLeads() {
+  const niche = document.getElementById("nicheInput").value;
+  const location = document.getElementById("locationInput").value.trim();
+  const limit = parseInt(document.getElementById("limitInput").value) || 20;
+  const statusEl = document.getElementById("findStatus");
+  const btn = document.getElementById("findBtn");
+
+  if (!location) { statusEl.style.color = "var(--danger)"; statusEl.textContent = "Please enter a location."; return; }
+
+  btn.disabled = true;
+  statusEl.style.color = "var(--amber)";
+  statusEl.textContent = "Searching... this can take up to a minute.";
+
+  try {
+    const res = await fetch(`${API_BASE}/leads/find`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ niche, location, limit })
+    });
+    const data = await res.json();
+    if (!res.ok) { statusEl.style.color = "var(--danger)"; statusEl.textContent = data.detail || "Search failed."; return; }
+
+    statusEl.style.color = "var(--green)";
+    statusEl.textContent = `Found ${data.found} businesses — ${data.saved_new} new leads added (${data.skipped_duplicates} were already in your pipeline).`;
+    await loadLeads();
+    switchView("pipeline");
+  } catch (e) {
+    statusEl.style.color = "var(--danger)"; statusEl.textContent = "Could not reach server.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------------- PIPELINE ---------------- */
+const STAGE_ORDER = ["new", "in_progress", "contacted", "interested", "meeting", "closed"];
+const STAGE_LABELS = { new: "New", in_progress: "Demo Ready", contacted: "Contacted", interested: "Interested", meeting: "Meeting", closed: "Closed" };
+const STAGE_COLORS = { new: "#8A90A3", in_progress: "#F0B429", contacted: "#2CD9C5", interested: "#5AC8FA", meeting: "#A78BFA", closed: "#34D399" };
+
+function bucketStatus(status) {
+  if (["analyzed", "demo_ready", "demo_built"].includes(status)) return "in_progress";
+  if (STAGE_ORDER.includes(status)) return status;
+  return "new";
+}
+
+async function loadLeads() {
+  try {
+    const res = await fetch(`${API_BASE}/leads/`, { headers: authHeaders() });
+    allLeads = await res.json();
+    populateCategoryFilter();
+    renderFunnel();
+    renderTable();
+  } catch (e) {}
+}
+
+function populateCategoryFilter() {
+  const select = document.getElementById("categoryFilter");
+  const current = select.value;
+  const categories = [...new Set(allLeads.map(l => l.category))].sort();
+  select.innerHTML = '<option value="">All categories</option>' + categories.map(c => `<option value="${c}">${c}</option>`).join('');
+  select.value = current;
+}
+
+function renderFunnel() {
+  const counts = {}; STAGE_ORDER.forEach(s => counts[s] = 0);
+  allLeads.forEach(l => counts[bucketStatus(l.status)]++);
+  document.getElementById("funnel").innerHTML = STAGE_ORDER.map(stage => `
+    <div class="funnel-seg" style="--seg-color:${STAGE_COLORS[stage]}">
+      <div class="count">${counts[stage]}</div><div class="label">${STAGE_LABELS[stage]}</div>
+    </div>`).join('');
+}
+
+function renderTable() {
+  const search = document.getElementById("searchBox").value.toLowerCase();
+  const categoryFilter = document.getElementById("categoryFilter").value;
+  const statusFilter = document.getElementById("statusFilter").value;
+
+  const filtered = allLeads.filter(l => {
+    if (search && !l.business_name.toLowerCase().includes(search)) return false;
+    if (categoryFilter && l.category !== categoryFilter) return false;
+    if (statusFilter && l.status !== statusFilter) return false;
+    return true;
+  });
+
+  document.getElementById("resultCount").textContent = `${filtered.length} of ${allLeads.length} leads`;
+  document.getElementById("emptyState").style.display = filtered.length ? "none" : "block";
+
+  document.getElementById("tableBody").innerHTML = filtered.map(l => {
+    const demo = l.demo || {};
+    const needsDemo = !demo.live_url;
+    return `
+      <tr>
+        <td><div class="biz-name">${l.business_name}</div><div class="biz-sub">${l.category} · ${l.city}</div></td>
+        <td><span class="status-badge status-${l.status}">${l.status || 'new'}</span></td>
+        <td>${demo.live_url ? `<a class="demo-link" href="${demo.live_url}" target="_blank">View &rarr;</a>` : `<span class="no-demo">Not built</span>`}</td>
+        <td>
+          ${needsDemo
+            ? `<button class="action-btn" onclick="prepareDemo('${l._id}', this)">Prepare Demo</button>`
+            : `<button class="action-btn" onclick="openConfirm('${l._id}')">Reach Out</button>`}
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+async function prepareDemo(leadId, btnEl) {
+  btnEl.disabled = true; btnEl.textContent = "Working...";
+  try {
+    await fetch(`${API_BASE}/leads/${leadId}/analyze`, { method: "POST", headers: authHeaders() });
+    await fetch(`${API_BASE}/leads/${leadId}/assign-template`, { method: "POST", headers: authHeaders() });
+    await loadLeads();
+  } catch (e) {
+    btnEl.textContent = "Failed — retry"; btnEl.disabled = false;
+  }
+}
+
+async function openConfirm(leadId) {
+  pendingLeadId = leadId;
+  const lead = allLeads.find(l => l._id === leadId);
+  document.getElementById("modalTitle").textContent = `Reach out to ${lead.business_name}?`;
+  document.getElementById("modalPreview").textContent =
+    "This will email them automatically if we found their email, and prepare a WhatsApp message link you can send with one click.";
+  document.getElementById("confirmModal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("confirmModal").classList.remove("open");
+  pendingLeadId = null;
+}
+
+async function confirmSend() {
+  const leadId = pendingLeadId;
+  closeModal();
+  const res = await fetch(`${API_BASE}/leads/${leadId}/smart-contact`, { method: "POST", headers: authHeaders() });
+  const data = await res.json();
+  if (data.whatsapp_link) window.open(data.whatsapp_link, "_blank");
+  await loadLeads();
+}
+
+/* ---------------- ANALYTICS ---------------- */
+async function loadAnalytics() {
+  const res = await fetch(`${API_BASE}/leads/analytics/by-user`, { headers: authHeaders() });
+  if (!res.ok) {
+    document.getElementById("analyticsBody").innerHTML = `<tr><td colspan="5" class="admin-lock">Admin access only.</td></tr>`;
+    return;
+  }
+  const data = await res.json();
+  document.getElementById("analyticsBody").innerHTML = data.map(r => `
+    <tr>
+      <td>${r.user_name}</td><td>${r.leads_found}</td><td>${r.contacted}</td><td>${r.interested}</td><td>${r.closed}</td>
+    </tr>`).join('');
+}
+</script>
+</body>
+</html>
